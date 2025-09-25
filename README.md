@@ -111,6 +111,56 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+### Dev recorder（NeuroMuscleAI-MVP1）
+
+仓库包含一个本地私有的开发会话记录工具，位于 `NeuroMuscleAI-MVP1/dev_recorder.py`。该工具用于在本地记录开发期间的运行环境快照、shell 历史、显式记录的命令以及周期性的系统指标（CPU/内存/磁盘/前 N 个进程）。该目录已被列入本地 `.git/info/exclude`，并且通常不随远端推送。
+
+主要特性：
+
+- 启动时保存一次环境变量快照（写入 `NeuroMuscleAI-MVP1/env_snapshot.json`）。
+- 尝试读取常见 shell 历史文件（bash/zsh/fish、以及 Windows PowerShell 的 PSReadLine 历史）。
+- 提供 `record_command(cmd)` API，可从脚本中显式记录命令（保存在内存并附写到 `dev_session.log`）。
+- 周期性记录系统快照（默认每 10s，可通过 `--interval` 修改）；若安装 `psutil`，将收集更详细的进程与资源使用数据。
+- 日志与快照文件位于 `NeuroMuscleAI-MVP1/`：
+  - `dev_session.log` — 追加式会话日志（时间戳、事件、快照 JSON 行）
+  - `env_snapshot.json` — 启动时的环境变量快照
+
+示例（PowerShell）
+
+```powershell
+# 一次性快照并退出
+python .\NeuroMuscleAI-MVP1\dev_recorder.py --once
+
+# 前台运行记录器，间隔 15 秒
+python .\NeuroMuscleAI-MVP1\dev_recorder.py -i 15
+
+# 如果想把记录器放到后台运行（Windows），可用 Start-Process
+Start-Process -NoNewWindow -FilePath python -ArgumentList '.\\NeuroMuscleAI-MVP1\\dev_recorder.py -i 15'
+```
+
+从 Python 脚本中记录命令（示例）
+
+```python
+import sys
+sys.path.insert(0, 'NeuroMuscleAI-MVP1')
+import dev_recorder
+dev_recorder.record_command('pip install -r requirements.txt')
+```
+
+可选依赖：
+
+- 推荐安装 `psutil` 来获取更详细的系统与进程级指标：
+
+```powershell
+pip install psutil
+```
+
+注意事项：
+
+- `NeuroMuscleAI-MVP1/` 目录为本地私有项目（已加入 `.git/info/exclude`），不会随主仓库推送。若需要将日志或快照分享给他人，请先确认隐私合规并用受控方式导出所需文件。
+- 日志采用追加方式写入，请定期轮换或清理 `NeuroMuscleAI-MVP1/dev_session.log` 以避免过大。
+
+
 ## Configurations
 
 编辑 `config.yaml`（如果存在）来修改训练参数与演示选项。
