@@ -54,11 +54,6 @@ streamlit run app.py
 
 ## Latest Updates
 
-- 已加入 pre-commit（Black/isort/flake8）和 GitHub Actions CI。
-- 添加了 `tools/network_fallback/` 用于在无法直接推送到 GitHub 时导出 `repo.bundle` 和补丁。
-- 征召海外代理与镜像节点说明（参见 `docs/agents_and_mirrors.md`）。
-- English version available: `docs/agents_and_mirrors_en.md` (volunteer mirror/agent info)
-
 ## Key Features
 
 - 训练与评估脚本（`train.py`）
@@ -80,6 +75,34 @@ git clone https://github.com/hrbzhq/NeuroMuscleAI-MVP.git
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+
+## 本地隐私与推送策略（Local privacy & push policy）
+
+注意：本仓库的某些内容被标记为私密，仅在本地保留，不会被推送到远程仓库。本地措施包括：
+
+- `.git/info/exclude` 中添加了下列项（本地忽略，不会提交到远程）：
+  - `NeuroMuscleAI-MVP1/`（本地草稿或私有工程）
+  - `chongbian01.txt`（私密文本）
+
+- 为避免误推送，本地已配置 Git 钩子目录 `.githooks`，并包含 `pre-push` 钩子：
+  - 该钩子会拒绝所有 `git push` 操作（仅在此克隆中生效）。
+  - 若需临时允许推送，可运行：
+    ```
+    git config --local --unset core.hooksPath
+    ```
+
+- 如果需要分享改动（不通过直接 push）：
+  - 使用补丁包（已生成的例子位于 `artifacts/unpushed_patches.zip`）。在另一台可联网机器上，可按下列步骤应用并推送补丁：
+    ```
+    Expand-Archive -Path artifacts\unpushed_patches.zip -DestinationPath artifacts\patches
+    git fetch origin
+    git checkout master
+    git pull origin master
+    git am artifacts\patches\*.patch
+    git push origin master
+    ```
+
+这些设置只影响当前本地克隆，不会更改远程仓库或影响其他协作者。
 ```
 
 2. 运行演示：

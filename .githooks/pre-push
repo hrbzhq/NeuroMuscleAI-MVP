@@ -1,0 +1,8 @@
+#!/bin/sh
+# Local pre-push hook to block pushes to remotes (policy: no GitHub pushes from this clone)
+# To allow pushing again, remove this file or change core.hooksPath: git config --local --unset core.hooksPath
+
+echo "Pushes are disabled for this repository in this clone."
+echo "If you need to share changes, use artifacts/unpushed_patches.zip or ask the maintainer for alternative upload methods."
+echo "To re-enable pushes temporarily, run: git config --local --unset core.hooksPath"
+exit 1
