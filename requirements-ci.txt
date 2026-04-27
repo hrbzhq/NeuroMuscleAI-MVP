@@ -18,7 +18,7 @@ bandit[toml]>=1.7.5
 mypy>=1.4.0
 
 # Package building and distribution
-build>=0.10.0
+build>=1.4.4
 twine>=4.0.0
 
 # Additional test utilities
